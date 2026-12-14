@@ -28,22 +28,7 @@ import maya.mel as mel
 import maya.OpenMaya as om
 import maya.OpenMayaUI as mui
 
-try:
-    from shiboken2 import wrapInstance
-    from PySide2 import QtWidgets, QtCore
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    from PySide2 import QtWidgets
-    from PySide2.QtCore import *
-    from PySide2.QtGui import *
-    from PySide2.QtWidgets import *
-    from PySide2.QtGui import QRegExpValidator
-    from PySide2.QtCore import QRegExp
-except ImportError:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import *
-    from PySide6.QtGui import *
-    from PySide6.QtCore import *
+from Qt import QtCompat, QtCore, QtGui, QtWidgets
 
 
 import json
@@ -76,19 +61,12 @@ import TheKeyMachine.mods.selSetsMod as selSets
 # _____________________________________________________ General _______________________________________________________________#
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.screenGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.geometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.geometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()
@@ -675,8 +653,6 @@ def reblock_insert(*args):
 
 
 #import maya.OpenMayaUI as mui
-#from PySide2 import QtWidgets, QtCore
-#from shiboken2 import wrapInstance
 
 
 def bake_animation(bake_interval=1, window=None):
@@ -760,7 +736,7 @@ def bake_anim_window(*args):
             except ValueError:
                 cmds.warning("Please enter a valid number for bake interval.")
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
     window.resize(200, 100)
@@ -817,24 +793,11 @@ def bake_anim_window(*args):
     bake_interval_line_edit.setFixedSize(40, 30)
     # Limitar la entrada a dos dígitos numéricos
 
-    try:
-        from PySide6.QtCore import QRegularExpression
-        from PySide6.QtGui import QRegularExpressionValidator
+    def create_regex(pattern):
+        return QtCore.QRegExp(pattern)
 
-        def create_regex(pattern):
-            return QRegularExpression(pattern)
-
-        def create_validator(pattern, parent=None):
-            return QRegularExpressionValidator(QRegularExpression(pattern), parent)
-    except ImportError:
-        from PySide2.QtCore import QRegExp
-        from PySide2.QtGui import QRegExpValidator
-
-        def create_regex(pattern):
-            return QRegExp(pattern)
-
-        def create_validator(pattern, parent=None):
-            return QRegExpValidator(QRegExp(pattern), parent)
+    def create_validator(pattern, parent=None):
+        return QtGui.QRegExpValidator(QtCore.QRegExp(pattern), parent)
 
 
 

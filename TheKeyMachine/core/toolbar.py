@@ -25,17 +25,7 @@ import maya.utils as utils
 import maya.OpenMaya as om
 import maya.OpenMayaUI as mui
 
-try:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtCore import QTimer
-except ImportError:
-    # Qt related imports
-    from shiboken2 import wrapInstance
-    from PySide2 import QtWidgets, QtCore, QtGui
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    from PySide2.QtCore import QTimer
+from Qt import QtCompat, QtCore, QtWidgets
 
 # Standard library imports
 import os
@@ -265,25 +255,18 @@ class toolbar(object):
 
 
         # Attempt to load customGraph
-        QTimer.singleShot(6000, self.load_customGraph_try_01)
+        QtCore.QTimer.singleShot(6000, self.load_customGraph_try_01)
 
 
 
 
     def get_screen_resolution(self):
-        app = QApplication.instance()
+        app = QtWidgets.QApplication.instance()
         if not app:
-            app = QApplication([])
+            app = QtWidgets.QApplication([])
 
-        try:
-            # PySide2
-            from PySide2.QtGui import QDesktopWidget
-            desktop = QDesktopWidget()
-            screen_rect = desktop.screenGeometry()
-        except ImportError:
-            # PySide6
-            screen = app.primaryScreen()
-            screen_rect = screen.geometry()
+        screen = app.primaryScreen()
+        screen_rect = screen.geometry()
 
         screen_width = screen_rect.width()
         screen_height = screen_rect.height()
@@ -298,7 +281,7 @@ class toolbar(object):
         if graph_vis and "graphEditor1" in graph_vis:
             cg.createCustomGraph()
         else:
-            QTimer.singleShot(8000, self.load_customGraph_try_02)
+            QtCore.QTimer.singleShot(8000, self.load_customGraph_try_02)
 
     def load_customGraph_try_02(self):
         graph_vis = cmds.getPanel(vis=True)
@@ -545,7 +528,7 @@ class toolbar(object):
                         cmds.sets(obj, add=set_name_with_suffix)
 
         # Actualizar los botones después de importar los sets
-        QTimer.singleShot(500, self.create_buttons_for_sel_sets)
+        QtCore.QTimer.singleShot(500, self.create_buttons_for_sel_sets)
 
 
 
@@ -624,7 +607,7 @@ class toolbar(object):
                 self.rename_setgroup(original_setgroup_name, new_setgroup_name)  # Asumiendo que tienes una función llamada rename_setgroup
                 window.close()
 
-        parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+        parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
         window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
         window.resize(200, 80)
@@ -776,7 +759,7 @@ class toolbar(object):
                 self.rename_set(set_name, new_set_name)
                 window.close()
 
-        parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+        parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
         window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
         window.resize(200, 80)
         window.setObjectName('SetNameWindow')
@@ -986,7 +969,7 @@ class toolbar(object):
             drag["active"] = False
 
 
-        parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+        parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
         window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
         window.resize(200, 120)
@@ -1531,7 +1514,7 @@ class toolbar(object):
             toggle_command = partial(self.toggle_setgroup_visibility, set_group)
             setgroup_button_width = max(60, len(setgroup_name_without_suffix) * 9)
             button = cmds.button(f"setgroup_button_{set_group}", label=button_label, h=32, width=setgroup_button_width, parent="selection_sets_flow_layout", command=toggle_command)
-            button_widget = wrapInstance(int(mui.MQtUtil.findControl(button)), QtWidgets.QPushButton)
+            button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(button)), QtWidgets.QPushButton)
 
             if self.screen_width == 3840:
                 button_widget.setStyleSheet('''
@@ -1628,7 +1611,7 @@ class toolbar(object):
 
                     # El botón selecciona los miembros del conjunto de selección al hacer clic en él
                     button = cmds.button(label=set_name, h=32, width=button_width, command=lambda x, s=sub_sel_set: self.handle_set_selection(s, shift_pressed, ctrl_pressed), parent="selection_sets_flow_layout")
-                    button_widget = wrapInstance(int(mui.MQtUtil.findControl(button)), QtWidgets.QPushButton)
+                    button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(button)), QtWidgets.QPushButton)
 
                     if self.screen_width == 3840:  
                         style_sheet = '''
@@ -1674,7 +1657,7 @@ class toolbar(object):
                     selset_button = cmds.popupMenu(parent=button)
 
                     # Estilo config menu
-                    selset_button_style_widget = wrapInstance(int(mui.MQtUtil.findControl(selset_button)), QtWidgets.QWidget)
+                    selset_button_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(selset_button)), QtWidgets.QWidget)
                     selset_button_style_widget.setStyleSheet(f'''
                         QMenu {{
                             background-color: {style.QMenu_bg_color};
@@ -2151,12 +2134,12 @@ class toolbar(object):
 
         tkm_version = general.get_thekeymachine_version()
 
-        app = QApplication.instance()
+        app = QtWidgets.QApplication.instance()
         if not app:
-            app = QApplication([])
+            app = QtWidgets.QApplication([])
 
-        desktop = QDesktopWidget()
-        screen_resolution = desktop.screenGeometry()
+        screen = app.primaryScreen()
+        screen_resolution = screen.geometry()
         width, height = screen_resolution.width(), screen_resolution.height()
 
         tkm_toolbar_width = cmds.workspaceControl(WorkspaceName, query=True, width=True)
@@ -2262,7 +2245,7 @@ class toolbar(object):
 
     def maya_main_window(self, *args):
         main_window_ptr = mui.MQtUtil.mainWindow()
-        return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
+        return QtCompat.wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
 
 
 
@@ -2884,12 +2867,12 @@ class toolbar(object):
 
 
         move_key_left_b = cmds.button(l=" < ", h=22, w=26, p="rowtoolbar", c=partial(keyTools.move_keyframes_in_range, -1))
-        move_key_left_b_widget = wrapInstance(int(mui.MQtUtil.findControl(move_key_left_b)), QtWidgets.QPushButton)
+        move_key_left_b_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(move_key_left_b)), QtWidgets.QPushButton)
         move_key_left_b_widget.setToolTip("")
 
 
         remove_inbetween_b = cmds.button(l=" - ", h=22, w=26, p="rowtoolbar", c=keyTools.remove_inbetween)
-        remove_inbetween_b_widget = wrapInstance(int(mui.MQtUtil.findControl(remove_inbetween_b)), QtWidgets.QPushButton)
+        remove_inbetween_b_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(remove_inbetween_b)), QtWidgets.QPushButton)
         remove_inbetween_b_widget.setToolTip("")
 
     
@@ -2897,12 +2880,12 @@ class toolbar(object):
         desplazamiento = cmds.intField("move_keyframes_int", q=True, value=True)
 
         add_inbetween_b = cmds.button(l=" + ", h=22, w=26, bgc=[0.23,0.23,0.23], p="rowtoolbar", c=keyTools.add_inbetween)
-        add_inbetween_b_widget = wrapInstance(int(mui.MQtUtil.findControl(add_inbetween_b)), QtWidgets.QPushButton)
+        add_inbetween_b_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(add_inbetween_b)), QtWidgets.QPushButton)
         add_inbetween_b_widget.setToolTip("")
 
 
         move_key_right_b = cmds.button(l=" > ", h=22, w=26, p="rowtoolbar", c=partial(keyTools.move_keyframes_in_range, desplazamiento))
-        move_key_right_b_widget = wrapInstance(int(mui.MQtUtil.findControl(move_key_right_b)), QtWidgets.QPushButton)
+        move_key_right_b_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(move_key_right_b)), QtWidgets.QPushButton)
         move_key_right_b_widget.setToolTip("")
 
 
@@ -2910,12 +2893,12 @@ class toolbar(object):
 
 
         clear_selected_keys = cmds.button(l=" x ", h=22, w=20, p="rowtoolbar", c=keyTools.clear_selected_keys)
-        clear_selected_keys_widget = wrapInstance(int(mui.MQtUtil.findControl(clear_selected_keys)), QtWidgets.QPushButton)
+        clear_selected_keys_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(clear_selected_keys)), QtWidgets.QPushButton)
         clear_selected_keys_widget.setToolTip("")
 
 
         select_scene_animation = cmds.button(l=" s ", h=22, w=20, p="rowtoolbar", c=keyTools.select_all_animation_curves)
-        select_scene_animation_widget = wrapInstance(int(mui.MQtUtil.findControl(select_scene_animation)), QtWidgets.QPushButton)
+        select_scene_animation_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(select_scene_animation)), QtWidgets.QPushButton)
         select_scene_animation_widget.setToolTip("")
 
 
@@ -3086,7 +3069,7 @@ class toolbar(object):
 
         cmds.separator(style='none', width=15, p="rowtoolbar")
         barBlendSliderLabel = cmds.text('barBlendSliderLabelText', label="BL", p="rowtoolbar")
-        barBlendSliderLabel_widget = wrapInstance(int(mui.MQtUtil.findControl(barBlendSliderLabel)), QtWidgets.QLabel)
+        barBlendSliderLabel_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(barBlendSliderLabel)), QtWidgets.QLabel)
 
         if self.screen_width == 3840:
             barBlendSliderLabel_widget.setStyleSheet('''
@@ -3110,21 +3093,21 @@ class toolbar(object):
 
         cmds.separator(style='none', width=1, p="rowtoolbar")
         blend_to_key_left_button = cmds.button('blend_to_key_left', l="1", vis=False, w=1, h=1, c=lambda x: update_button_with_current_frame('blend_to_key_left'), p="rowtoolbar")
-        blend_to_key_left_button_widget = wrapInstance(int(mui.MQtUtil.findControl(blend_to_key_left_button)), QtWidgets.QPushButton)
+        blend_to_key_left_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(blend_to_key_left_button)), QtWidgets.QPushButton)
         cmds.separator('blend_to_key_left_button_separator', style='none', width=5, p="rowtoolbar")
 
         barBlendSlider = cmds.floatSlider("bar_blend_slider", width=160, min=-50, max=50, value=0, dragCommand=blend_slider_wrapper, changeCommand=lambda x: reset_blend_slider_label_after_drag(x), p="rowtoolbar")
         
         cmds.separator('blend_to_key_right_button_separator', style='none', width=5, p="rowtoolbar")
         blend_to_key_right_button = cmds.button('blend_to_key_right', l="1", vis=False, w=1, h=1, c=lambda x: update_button_with_current_frame('blend_to_key_right'), p="rowtoolbar")
-        blend_to_key_right_button_widget = wrapInstance(int(mui.MQtUtil.findControl(blend_to_key_right_button)), QtWidgets.QPushButton)
+        blend_to_key_right_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(blend_to_key_right_button)), QtWidgets.QPushButton)
 
 
         barBlendSlider_popup_menu = cmds.popupMenu(button=3, ctl=False, alt=False, parent=barBlendSlider)
 
 
         # Estilo config menu
-        barBlendSlider_popup_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(barBlendSlider_popup_menu)), QtWidgets.QWidget)
+        barBlendSlider_popup_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(barBlendSlider_popup_menu)), QtWidgets.QWidget)
         barBlendSlider_popup_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3151,7 +3134,7 @@ class toolbar(object):
 
         cmds.menuItem(bar_blend_blend_menu, edit=True, radioButton=True)
         
-        barBlendSlider_widget = wrapInstance(int(mui.MQtUtil.findControl(barBlendSlider)), QtWidgets.QSlider)
+        barBlendSlider_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(barBlendSlider)), QtWidgets.QSlider)
         
         barBlendSlider_bg_color= "#282828"
         barBlendSlider_tick_color = "#6a99b6"
@@ -3287,7 +3270,7 @@ class toolbar(object):
 
 
         barTweenSliderLabel=cmds.text('barTweenSliderLabelText', label="T", p="rowtoolbar")
-        barTweenSliderLabel_widget = wrapInstance(int(mui.MQtUtil.findControl(barTweenSliderLabel)), QtWidgets.QLabel)
+        barTweenSliderLabel_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(barTweenSliderLabel)), QtWidgets.QLabel)
 
         if self.screen_width == 3840:
             barTweenSliderLabel_widget.setStyleSheet('''
@@ -3313,7 +3296,7 @@ class toolbar(object):
 
         barTweenSlider = cmds.floatSlider("bar_tween_slider", width=160, h=17, min=-20, max=120, value=50, dragCommand=tween_wrapper, changeCommand=lambda x: reset_label_after_drag(x), p="rowtoolbar")
         
-        barTweenSlider_widget = wrapInstance(int(mui.MQtUtil.findControl(barTweenSlider)), QtWidgets.QSlider)
+        barTweenSlider_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(barTweenSlider)), QtWidgets.QSlider)
 
         barTweenSlider_bg_color= "#282828"
         barTweenSlider_tick_color = "#adb66a"
@@ -3461,7 +3444,7 @@ class toolbar(object):
         # Pointer  -------------------------------------------------------------------------
 
         pointer_button = cmds.iconTextButton(l="", w=user_preferences.toolbar_icon_w, h=user_preferences.toolbar_icon_h, image=media.pointer_image, c=bar.isolate_master, p="rowtoolbar")
-        pointer_button_widget = wrapInstance(int(mui.MQtUtil.findControl(pointer_button)), QtWidgets.QWidget)
+        pointer_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(pointer_button)), QtWidgets.QWidget)
         pointer_button_widget.setToolTip("")
 
         pointer_button_popupMenu = cmds.popupMenu(button=1, ctl=False, alt=False, parent=pointer_button)
@@ -3473,7 +3456,7 @@ class toolbar(object):
         #cmds.menuItem(l="Help",  c=lambda x: general.open_url("https://thekeymachine.gitbook.io/base/the-toolbar/animation-tools/isolate"), image=media.help_menu_image, parent=pointer_button_popupMenu)
 
 
-        pointer_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(pointer_button_popupMenu)), QtWidgets.QWidget)
+        pointer_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(pointer_button_popupMenu)), QtWidgets.QWidget)
         pointer_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3491,7 +3474,7 @@ class toolbar(object):
         # Isolate -------------------------------------------------------------------------
 
         isolate_button = cmds.iconTextButton(l="", w=user_preferences.toolbar_icon_w, h=user_preferences.toolbar_icon_h, image=media.isolate_image, c=bar.isolate_master, p="rowtoolbar")
-        isolate_button_widget = wrapInstance(int(mui.MQtUtil.findControl(isolate_button)), QtWidgets.QWidget)
+        isolate_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(isolate_button)), QtWidgets.QWidget)
         isolate_button_widget.setToolTip("")
 
         self.isolate_button_popupMenu = cmds.popupMenu('isolate_button_popupMenu', button=3, ctl=False, alt=False, parent=isolate_button)
@@ -3502,7 +3485,7 @@ class toolbar(object):
         cmds.menuItem(l="Help",  c=lambda x: general.open_url("https://thekeymachine.gitbook.io/base/the-toolbar/animation-tools/isolate"), image=media.help_menu_image, parent=self.isolate_button_popupMenu)
 
 
-        isolate_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(self.isolate_button_popupMenu)), QtWidgets.QWidget)
+        isolate_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(self.isolate_button_popupMenu)), QtWidgets.QWidget)
         isolate_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3523,16 +3506,16 @@ class toolbar(object):
 
         # Create Locators  ----------------------------------------------------------------
         createLocator_button = cmds.iconTextButton(l="", w=user_preferences.toolbar_icon_w, h=user_preferences.toolbar_icon_h, image=media.create_locator_image, c=bar.createLocator, p="rowtoolbar")
-        createLocator_button_widget = wrapInstance(int(mui.MQtUtil.findControl(createLocator_button)), QtWidgets.QWidget)
+        createLocator_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(createLocator_button)), QtWidgets.QWidget)
         createLocator_button_widget.setToolTip("")
 
         createLocator_popup_menu = cmds.popupMenu(parent=createLocator_button)
         cmds.menuItem(l="Select temp locators", c=bar.selectTempLocators, image=media.create_locator_image, p=createLocator_popup_menu)
         cmds.menuItem(l="Remove temp locators", c=bar.deleteTempLocators, image=media.create_locator_image, p=createLocator_popup_menu)
-        createLocator_button_widget = wrapInstance(int(mui.MQtUtil.findControl(createLocator_button)), QtWidgets.QWidget)
+        createLocator_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(createLocator_button)), QtWidgets.QWidget)
 
         # Estilo menu
-        createLocators_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(createLocator_popup_menu)), QtWidgets.QWidget)
+        createLocators_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(createLocator_popup_menu)), QtWidgets.QWidget)
         createLocators_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3555,11 +3538,11 @@ class toolbar(object):
         cmds.menuItem(l="Rotation", c=partial(bar.align_selected_objects, pos=False, rot=True, scl=False), image=media.aling_menu_image, p=aling_popup_menu)
         cmds.menuItem(l="Scale", c=partial(bar.align_selected_objects, pos=False, rot=False, scl=True), image=media.aling_menu_image, p=aling_popup_menu)
 
-        aling_button_widget = wrapInstance(int(mui.MQtUtil.findControl(aling_button)), QtWidgets.QWidget)
+        aling_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(aling_button)), QtWidgets.QWidget)
         aling_button_widget.setToolTip("")
 
         # Estilo align submenu
-        aling_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(aling_popup_menu)), QtWidgets.QWidget)
+        aling_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(aling_popup_menu)), QtWidgets.QWidget)
         aling_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3591,13 +3574,13 @@ class toolbar(object):
         cmds.menuItem(divider=True, parent=tracer_popup_menu)
         cmds.menuItem(l="Remove", image=media.tracer_remove_image, c=bar.remove_tracer_node, p=tracer_popup_menu)
 
-        tracer_button_widget = wrapInstance(int(mui.MQtUtil.findControl(tracer_button)), QtWidgets.QWidget)
+        tracer_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(tracer_button)), QtWidgets.QWidget)
         tracer_button_widget.setToolTip("")
 
 
 
         # Estilo tracer submenu
-        tracer_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(tracer_popup_menu)), QtWidgets.QWidget)
+        tracer_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(tracer_popup_menu)), QtWidgets.QWidget)
         tracer_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3614,7 +3597,7 @@ class toolbar(object):
 
         # Reset anim  -------------------------------------------------------------------------
         reset_values_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.reset_animation_image, c=keyTools.reset_objects_mods, p="rowtoolbar")
-        reset_values_button_widget = wrapInstance(int(mui.MQtUtil.findControl(reset_values_button)), QtWidgets.QWidget)
+        reset_values_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(reset_values_button)), QtWidgets.QWidget)
         reset_values_button_widget.setToolTip("")
 
         reset_values_popup_menu = cmds.popupMenu(parent=reset_values_button)
@@ -3628,7 +3611,7 @@ class toolbar(object):
 
 
         # Estilo Copy Paste Animation menu
-        reset_values_popup_menu_widget = wrapInstance(int(mui.MQtUtil.findControl(reset_values_popup_menu)), QtWidgets.QWidget)
+        reset_values_popup_menu_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(reset_values_popup_menu)), QtWidgets.QWidget)
         reset_values_popup_menu_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3644,7 +3627,7 @@ class toolbar(object):
 
         # Delete anim -------------------------------------------------------------------------
         deleteAnim_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.delete_animation_image, c=bar.mod_delete_animation, p="rowtoolbar")
-        deleteAnim_button_widget = wrapInstance(int(mui.MQtUtil.findControl(deleteAnim_button)), QtWidgets.QWidget)
+        deleteAnim_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(deleteAnim_button)), QtWidgets.QWidget)
         deleteAnim_button_widget.setToolTip("")
 
 
@@ -3665,7 +3648,7 @@ class toolbar(object):
 
 
         selector_button = cmds.button('selector_button', l="0", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, c=bar.selektor_window, p="rowtoolbar")
-        selector_button_widget = wrapInstance(int(mui.MQtUtil.findControl(selector_button)), QtWidgets.QWidget)
+        selector_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(selector_button)), QtWidgets.QWidget)
         selector_button_widget.setToolTip("")
 
         cmds.separator(w=20, vis=False, p="rowtoolbar")
@@ -3673,20 +3656,20 @@ class toolbar(object):
 
         # Select opposite ---------------------------------------------------------------------
         select_opposite_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.select_opposite_image, c=keyTools.selectOpposite, p="rowtoolbar")
-        select_opposite_button_widget = wrapInstance(int(mui.MQtUtil.findControl(select_opposite_button)), QtWidgets.QWidget)
+        select_opposite_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(select_opposite_button)), QtWidgets.QWidget)
         select_opposite_button_widget.setToolTip("")
 
 
 
         # Copy opposite -----------------------------------------------------------------------
         copy_opposite_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.copy_opposite_image, c=keyTools.copyOpposite, p="rowtoolbar")
-        copy_opposite_button_widget = wrapInstance(int(mui.MQtUtil.findControl(copy_opposite_button)), QtWidgets.QWidget)
+        copy_opposite_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(copy_opposite_button)), QtWidgets.QWidget)
         copy_opposite_button_widget.setToolTip("")
 
 
         # Mirror -----------------------------------------------------------------------
         mirror_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.mirror_image, c=keyTools.mirror, p="rowtoolbar")
-        mirror_button_widget = wrapInstance(int(mui.MQtUtil.findControl(mirror_button)), QtWidgets.QWidget)
+        mirror_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(mirror_button)), QtWidgets.QWidget)
         mirror_button_widget.setToolTip("")
 
         mirror_popup_menu = cmds.popupMenu(parent=mirror_button)
@@ -3697,7 +3680,7 @@ class toolbar(object):
         cmds.menuItem(divider=True, parent=mirror_popup_menu)
         cmds.menuItem(l="Help", image=media.help_menu_image, c=lambda x: general.open_url("https://thekeymachine.gitbook.io/base/the-toolbar/animation-tools/mirror"), p=mirror_popup_menu)
 
-        mirror_popup_menu_widget = wrapInstance(int(mui.MQtUtil.findControl(mirror_popup_menu)), QtWidgets.QWidget)
+        mirror_popup_menu_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(mirror_popup_menu)), QtWidgets.QWidget)
         mirror_popup_menu_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3714,7 +3697,7 @@ class toolbar(object):
 
         # Copy Paste Animation -----------------------------------------------------------------------
         copy_paste_animation_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.copy_paste_animation_image, c=keyTools.copy_animation, p="rowtoolbar")
-        copy_paste_animation_button_widget = wrapInstance(int(mui.MQtUtil.findControl(copy_paste_animation_button)), QtWidgets.QWidget)
+        copy_paste_animation_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(copy_paste_animation_button)), QtWidgets.QWidget)
         copy_paste_animation_button_widget.setToolTip("")
 
         copy_paste_animation_popup_menu = cmds.popupMenu(parent=copy_paste_animation_button)
@@ -3731,7 +3714,7 @@ class toolbar(object):
 
 
         # Estilo Copy Paste Animation menu
-        copy_paste_animation_popup_menu_widget = wrapInstance(int(mui.MQtUtil.findControl(copy_paste_animation_popup_menu)), QtWidgets.QWidget)
+        copy_paste_animation_popup_menu_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(copy_paste_animation_popup_menu)), QtWidgets.QWidget)
         copy_paste_animation_popup_menu_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3748,13 +3731,13 @@ class toolbar(object):
 
         # Select hierarchy -----------------------------------------------------------------------
         select_hierarchy_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.select_hierarchy_image, c=bar.selectHierarchy, p="rowtoolbar")
-        select_hierarchy_button_widget = wrapInstance(int(mui.MQtUtil.findControl(select_hierarchy_button)), QtWidgets.QWidget)
+        select_hierarchy_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(select_hierarchy_button)), QtWidgets.QWidget)
         select_hierarchy_button_widget.setToolTip("")
 
 
         # Animation offset -----------------------------------------------------------------------
         animation_offset_button = cmds.iconTextButton("anim_offset_button", l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.animation_offset_image, c=self.toggleAnimOffsetButton, p="rowtoolbar")
-        animation_offset_button_widget = wrapInstance(int(mui.MQtUtil.findControl(animation_offset_button)), QtWidgets.QWidget)
+        animation_offset_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(animation_offset_button)), QtWidgets.QWidget)
         animation_offset_button_widget.setToolTip("")
 
 
@@ -3762,7 +3745,7 @@ class toolbar(object):
 
         # FollowCam------------------------------------------------------------------------------
         create_follow_cam_button = cmds.iconTextButton(l="", image=media.follow_cam_image, h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, c= lambda *args: bar.create_follow_cam(translation=True, rotation=True), p="rowtoolbar")
-        create_follow_cam_button_widget = wrapInstance(int(mui.MQtUtil.findControl(create_follow_cam_button)), QtWidgets.QWidget)
+        create_follow_cam_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(create_follow_cam_button)), QtWidgets.QWidget)
         create_follow_cam_button_widget.setToolTip("")
 
         create_follow_cam_popup_menu = cmds.popupMenu(parent=create_follow_cam_button)
@@ -3772,7 +3755,7 @@ class toolbar(object):
         cmds.menuItem(l="Remove followCam", image=media.remove_followCam, c=bar.remove_followCam, p=create_follow_cam_popup_menu)
 
         # Estilo followCam menu
-        followCam_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(create_follow_cam_popup_menu)), QtWidgets.QWidget)
+        followCam_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(create_follow_cam_popup_menu)), QtWidgets.QWidget)
         followCam_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3828,7 +3811,7 @@ class toolbar(object):
         def remove_link_objects_callback(*args):
             stop_link_obj_toggle_image_thread()
             keyTools.remove_link_obj_callbacks()
-            QTimer.singleShot(800, restore_link_objects_image)
+            QtCore.QTimer.singleShot(800, restore_link_objects_image)
 
 
         def restore_link_objects_image():
@@ -3853,7 +3836,7 @@ class toolbar(object):
 
 
         link_objects_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.link_objects_image, c=keyTools.mod_link_objects, p="rowtoolbar")
-        link_objects_button_widget = wrapInstance(int(mui.MQtUtil.findControl(link_objects_button)), QtWidgets.QWidget)
+        link_objects_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(link_objects_button)), QtWidgets.QWidget)
         link_objects_button_widget.setToolTip("")
 
         link_objects_popup_menu = cmds.popupMenu(button=3, ctl=False, alt=False, parent=link_objects_button)
@@ -3868,7 +3851,7 @@ class toolbar(object):
 
 
         # Style Link obj menu
-        link_objects_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(link_objects_popup_menu)), QtWidgets.QWidget)
+        link_objects_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(link_objects_popup_menu)), QtWidgets.QWidget)
         link_objects_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3885,7 +3868,7 @@ class toolbar(object):
 
         # Copy WorldSpace ----------------------------------------------------------------------------
         copy_worldspace_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, c=bar.mod_copy_worldspace_animation, image=media.copy_worldspace_animation_image, parent="rowtoolbar")
-        copy_worldspace_button_widget = wrapInstance(int(mui.MQtUtil.findControl(copy_worldspace_button)), QtWidgets.QWidget)
+        copy_worldspace_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(copy_worldspace_button)), QtWidgets.QWidget)
         copy_worldspace_button_widget.setToolTip("")
 
         copy_worldspace_button_popup_menu = cmds.popupMenu(parent=copy_worldspace_button)
@@ -3898,7 +3881,7 @@ class toolbar(object):
         cmds.menuItem(divider=True, parent=copy_worldspace_button_popup_menu)
         cmds.menuItem(l="Help",  c=lambda x: general.open_url("https://thekeymachine.gitbook.io/base/the-toolbar/animation-tools/copy-worldspace"), image=media.help_menu_image, parent=copy_worldspace_button_popup_menu)
 
-        copy_worldspace_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(copy_worldspace_button_popup_menu )), QtWidgets.QWidget)
+        copy_worldspace_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(copy_worldspace_button_popup_menu )), QtWidgets.QWidget)
         copy_worldspace_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3914,7 +3897,7 @@ class toolbar(object):
 
         # Temp Pivot ----------------------------------------------------------------------------
         temp_pivot_button = cmds.iconTextButton(l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.temp_pivot_image, c=lambda *args: bar.create_temp_pivot(False), parent="rowtoolbar")
-        temp_pivot_button_widget = wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button)), QtWidgets.QWidget)
+        temp_pivot_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button)), QtWidgets.QWidget)
         temp_pivot_button_widget.setToolTip("")
 
         temp_pivot_button_popup_menu = cmds.popupMenu(parent=temp_pivot_button)
@@ -3923,7 +3906,7 @@ class toolbar(object):
         cmds.menuItem(l="Help",  c=lambda x: general.open_url("https://thekeymachine.gitbook.io/base/the-toolbar/animation-tools/temp-pivots"), image=media.help_menu_image, parent=temp_pivot_button_popup_menu)
 
 
-        temp_pivot_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button_popup_menu )), QtWidgets.QWidget)
+        temp_pivot_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button_popup_menu )), QtWidgets.QWidget)
         temp_pivot_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3939,10 +3922,10 @@ class toolbar(object):
 
         # Micro Move ----------------------------------------------------------------------------
         micro_move_button = cmds.iconTextButton('micro_move_button', l="", h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, image=media.ruler_image, c=self.toggle_micro_move_button, parent="rowtoolbar")
-        micro_move_button_widget = wrapInstance(int(mui.MQtUtil.findControl(micro_move_button)), QtWidgets.QWidget)
+        micro_move_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(micro_move_button)), QtWidgets.QWidget)
         micro_move_button_widget.setToolTip("")
 
-        temp_pivot_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button_popup_menu )), QtWidgets.QWidget)
+        temp_pivot_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(temp_pivot_button_popup_menu )), QtWidgets.QWidget)
         temp_pivot_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -3959,7 +3942,7 @@ class toolbar(object):
         block_keys_button = cmds.iconTextButton(l="", w=user_preferences.toolbar_icon_w, h=user_preferences.toolbar_icon_h, image=media.reblock_keys_image, c=keyTools.share_keys, p="rowtoolbar")
         
         block_keys_popup_menu = cmds.popupMenu(button=1, ctl=False, alt=False, parent=block_keys_button)
-        block_keys_button_widget = wrapInstance(int(mui.MQtUtil.findControl(block_keys_button)), QtWidgets.QWidget)
+        block_keys_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(block_keys_button)), QtWidgets.QWidget)
         block_keys_button_widget.setToolTip("")
 
 
@@ -3979,7 +3962,7 @@ class toolbar(object):
 
 
         # Estilo block submenu
-        block_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(block_keys_popup_menu)), QtWidgets.QWidget)
+        block_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(block_keys_popup_menu)), QtWidgets.QWidget)
         block_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -4006,7 +3989,7 @@ class toolbar(object):
 
 
         selection_sets_button = cmds.iconTextButton("toggle_selection_sets_workspace_b", l='', image=media.selection_sets_image, h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, c=self.toggle_selection_sets_workspace, p="rowtoolbar")
-        selection_sets_button_widget = wrapInstance(int(mui.MQtUtil.findControl(selection_sets_button)), QtWidgets.QWidget)
+        selection_sets_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(selection_sets_button)), QtWidgets.QWidget)
         selection_sets_button_widget.setToolTip("")
 
         
@@ -4019,7 +4002,7 @@ class toolbar(object):
 
 
         open_custom_graph_button = cmds.iconTextButton(l="", image=media.customGraph_image, h=user_preferences.toolbar_icon_h, w=user_preferences.toolbar_icon_w, c=open_customGraph, p="rowtoolbar")
-        open_custom_graph_button_widget = wrapInstance(int(mui.MQtUtil.findControl(open_custom_graph_button)), QtWidgets.QWidget)
+        open_custom_graph_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(open_custom_graph_button)), QtWidgets.QWidget)
         open_custom_graph_button_widget.setToolTip("")
 
 
@@ -4031,7 +4014,7 @@ class toolbar(object):
             cmds.separator(style='none', width=10, p="rowtoolbar")
             toolBox_button = cmds.iconTextButton(l="", image=media.custom_tools_image, h=1, w=1, vis=CUSTOM_TOOLS_MENU)
 
-        toolBox_button_widget = wrapInstance(int(mui.MQtUtil.findControl(toolBox_button)), QtWidgets.QWidget)
+        toolBox_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(toolBox_button)), QtWidgets.QWidget)
         toolBox_button_widget.setToolTip("")
 
         toolBox_popup_menu = cmds.popupMenu(button=1, ctl=False, alt=False, parent=toolBox_button)
@@ -4116,7 +4099,7 @@ class toolbar(object):
 
 
         # Estilo custom tools menu
-        custom_tools_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(toolBox_popup_menu)), QtWidgets.QWidget)
+        custom_tools_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(toolBox_popup_menu)), QtWidgets.QWidget)
         custom_tools_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -4137,7 +4120,7 @@ class toolbar(object):
         else:
             customScripts_button = cmds.iconTextButton(l="", image=media.custom_scripts_image, vis=CUSTOM_SCRIPTS_MENU, h=1, w=1)
 
-        customScripts_button_widget = wrapInstance(int(mui.MQtUtil.findControl(customScripts_button)), QtWidgets.QWidget)
+        customScripts_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(customScripts_button)), QtWidgets.QWidget)
         customScripts_button_widget.setToolTip("")
 
         customScripts_popup_menu = cmds.popupMenu(button=1, ctl=False, alt=False, parent=customScripts_button)
@@ -4222,7 +4205,7 @@ class toolbar(object):
         initialize_scripts_menu()
 
         # Estilo custom scripts menu
-        custom_scripts_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(customScripts_popup_menu)), QtWidgets.QWidget)
+        custom_scripts_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(customScripts_popup_menu)), QtWidgets.QWidget)
         custom_scripts_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
@@ -4247,7 +4230,7 @@ class toolbar(object):
         toolbar_config_popup_menu = cmds.popupMenu(button=1, ctl=False, alt=False, parent=toolbar_config_button)
 
         # Estilo config menu
-        toolbar_config_menu_style_widget = wrapInstance(int(mui.MQtUtil.findControl(toolbar_config_popup_menu)), QtWidgets.QWidget)
+        toolbar_config_menu_style_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(toolbar_config_popup_menu)), QtWidgets.QWidget)
         toolbar_config_menu_style_widget.setStyleSheet(f'''
             QMenu {{
                 background-color: {style.QMenu_bg_color};
