@@ -26,18 +26,7 @@ from maya import OpenMayaUI as omui
 from maya.api import OpenMaya as om
 
 
-try:
-    from shiboken2 import wrapInstance
-    from PySide2.QtGui import QIcon
-    from PySide2.QtGui import QPixmap
-    from PySide2.QtWidgets import QWidget
-    from PySide2.QtWidgets import *
-    from PySide2 import QtWidgets
-except ImportError:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtCore import QTimer
+from Qt import QtCompat, QtWidgets
 
 import json
 import os
@@ -274,7 +263,7 @@ def get_local_config_file():
 def get_maya_window_size():
     # Obtén el objeto de la ventana principal de Maya
     maya_main_window_ptr = omui.MQtUtil.mainWindow()
-    maya_main_window = wrapInstance(int(maya_main_window_ptr), QtWidgets.QWidget)
+    maya_main_window = QtCompat.wrapInstance(int(maya_main_window_ptr), QtWidgets.QWidget)
     
     # Obtén el tamaño de la ventana
     width = maya_main_window.width()
@@ -285,7 +274,7 @@ def get_maya_window_size():
 
 def get_maya_window_geometry():
     maya_main_window_ptr = omui.MQtUtil.mainWindow()
-    maya_main_window = wrapInstance(int(maya_main_window_ptr), QtWidgets.QMainWindow)
+    maya_main_window = QtCompat.wrapInstance(int(maya_main_window_ptr), QtWidgets.QMainWindow)
     return maya_main_window.geometry()
 
     

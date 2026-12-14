@@ -24,13 +24,7 @@ import os
 import sys
 import platform 
 
-try:
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-except ImportError:
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import *
-    from PySide6.QtGui import *
-    from PySide6.QtCore import *
+from Qt import QtWidgets
 
 import TheKeyMachine.mods.mediaMod as media
 
@@ -65,19 +59,12 @@ delete_animation_image = getImage("trash.png")
 # style ------------------------------------
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.availableGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.availableGeometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.availableGeometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()

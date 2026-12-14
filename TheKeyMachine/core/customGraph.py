@@ -33,19 +33,7 @@ import subprocess
 import urllib.request
 import importlib
 
-# Try importing PySide2 or PySide6
-try:
-    from PySide2 import QtWidgets, QtCore, QtGui
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    import shiboken2
-    from shiboken2 import wrapInstance
-except ImportError:
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtGui import QScreen
-    from PySide6.QtCore import QTimer
-    import shiboken6
-    from shiboken6 import wrapInstance
+from Qt import QtCompat, QtWidgets
 
 
 # -----------------------------------------------------------------------------------------------------------------------------
@@ -96,19 +84,12 @@ original_keyframes = {}
 # -----------------------------------------------------------------------------------------------------------------------------
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.screenGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.geometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.geometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()
@@ -206,31 +187,31 @@ def createCustomGraph():
 
 
     static_button = cmds.button(l='Static', c=lambda x: keyTools.deleteStaticCurves(), h=20, w=40)
-    static_button_widget = wrapInstance(int(mui.MQtUtil.findControl(static_button)), QtWidgets.QPushButton)
+    static_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(static_button)), QtWidgets.QPushButton)
     static_button_widget.setToolTip("Remove all statics curves")
     apply_base_stylesheet(static_button_widget)
 
 
     share_button = cmds.button(l='Share', c=lambda x: keyTools.shareKeys(), h=20, w=40)
-    share_button_widget = wrapInstance(int(mui.MQtUtil.findControl(share_button)), QtWidgets.QPushButton)
+    share_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(share_button)), QtWidgets.QPushButton)
     share_button_widget.setToolTip("Share keys between curves to ensure both curves have the same keys in the same position.<br><br> The first curve selected is the reference curve, which will share the position of its keys.")
     apply_base_stylesheet(share_button_widget)
 
 
     match_button = cmds.button(l='Match', c=lambda x: keyTools.match_keys(), h=20, w=45, annotation='First selected curve is the reference curve.\nAll other curves will be matched to the reference curve\n At least one keyframe need on the second curve')
-    match_button_widget = wrapInstance(int(mui.MQtUtil.findControl(match_button)), QtWidgets.QPushButton)
+    match_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(match_button)), QtWidgets.QPushButton)
     match_button_widget.setToolTip("Makes a match of one curve with another, in this way both curves will be the same.<br><br> The last curve in the selection will be the reference curve")
     apply_base_stylesheet(match_button_widget)
 
 
     flip_button = cmds.button(l='Flip', c=lambda x: keyTools.flipCurves(), h=20, w=40)
-    flip_button_widget = wrapInstance(int(mui.MQtUtil.findControl(flip_button)), QtWidgets.QPushButton)
+    flip_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(flip_button)), QtWidgets.QPushButton)
     flip_button_widget.setToolTip("Inverts the selected curve vertically.<br><br> Right-click to see more options.")
     apply_base_stylesheet(flip_button_widget)
 
 
     clean_button = cmds.button(l='Snap', c=lambda x: keyTools.snapKeyframes(), h=20, w=42)
-    clean_button_widget = wrapInstance(int(mui.MQtUtil.findControl(clean_button)), QtWidgets.QPushButton)
+    clean_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(clean_button)), QtWidgets.QPushButton)
     clean_button_widget.setToolTip(
         "Performs a cleanup and repositioning of the keys that are in a sub-frame "
         "to the nearest frame.<br><br>This tool doesn't just perform a simple snap, but "
@@ -241,7 +222,7 @@ def createCustomGraph():
 
     
     overlap_button = cmds.button(l='Overlap', c=keyTools.mod_overlap_animation, h=20, w=50)
-    overlap_button_widget = wrapInstance(int(mui.MQtUtil.findControl(overlap_button)), QtWidgets.QPushButton)
+    overlap_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(overlap_button)), QtWidgets.QPushButton)
     overlap_button_widget.setToolTip(
         "Applies an overlap frame to the selected curves or selected channels in the ChannelBox.<br><br>"
         "The application order is based on the selection order of the objects in the 3D view.<br><br>"
@@ -250,7 +231,7 @@ def createCustomGraph():
     apply_base_stylesheet(overlap_button_widget)
 
     reblock_button = cmds.button(l='reBlock', c=keyTools.reblock_move, h=20, w=50)
-    reblock_button_widget = wrapInstance(int(mui.MQtUtil.findControl(reblock_button)), QtWidgets.QPushButton)
+    reblock_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(reblock_button)), QtWidgets.QPushButton)
     reblock_button_widget.setToolTip(
         "reBlock allows you to realign all the curves so that all their keyframes match up with "
         "each other.<br><br> This tool is specially designed for the blocking process, where all the curves "
@@ -268,7 +249,7 @@ def createCustomGraph():
     separator = cmds.separator(style='none', width=7)
 
     extra_button = cmds.button(l='Extra', c=lambda x: keyTools.snapKeyframes(), h=20, w=40)
-    extra_button_widget = wrapInstance(int(mui.MQtUtil.findControl(extra_button)), QtWidgets.QPushButton)
+    extra_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(extra_button)), QtWidgets.QPushButton)
     apply_base_stylesheet(extra_button_widget)
 
     extra_popup_menu = cmds.popupMenu(parent=extra_button, button=1, ctl=False, alt=False)
@@ -290,7 +271,7 @@ def createCustomGraph():
                        dragCommand=lambda x: keyTools.tween(x, slider_name="customGraph_tween_slider"), 
                        changeCommand=lambda x: keyTools.tweenSliderReset(tweenSlider))
 
-    tweenSlider_widget = wrapInstance(int(mui.MQtUtil.findControl(tweenSlider)), QtWidgets.QSlider)
+    tweenSlider_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(tweenSlider)), QtWidgets.QSlider)
     
     tweenSlider_bg_color= "#323232"
     tweenSlider_tick_color = "#adb66a"
@@ -855,7 +836,7 @@ def createCustomGraph():
                                dragCommand=curve_mode_slider_change,
                                changeCommand=sliderReset)
 
-    curve_mode_slider_widget = wrapInstance(int(mui.MQtUtil.findControl(curve_mode_slider)), QtWidgets.QSlider)
+    curve_mode_slider_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(curve_mode_slider)), QtWidgets.QSlider)
     
     curve_mode_slider_bg_color= "#323232"
     curve_mode_slider_tick_color = "#90d074"
@@ -918,22 +899,22 @@ def createCustomGraph():
     #_________________  Iso / Mute / Lock  _________________#
     separator = cmds.separator(style='none', width=12)
     iso_button = cmds.button(l='Iso', c=lambda x: keyTools.isolateCurve(), h=20, w=40)
-    iso_button_widget = wrapInstance(int(mui.MQtUtil.findControl(iso_button)), QtWidgets.QPushButton)
+    iso_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(iso_button)), QtWidgets.QPushButton)
     apply_base_stylesheet(iso_button_widget)
 
 
     mute_button = cmds.button(l='Mute', c=lambda x: keyTools.toggleMute(), h=20, w=40)
-    mute_button_widget = wrapInstance(int(mui.MQtUtil.findControl(mute_button)), QtWidgets.QPushButton)
+    mute_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(mute_button)), QtWidgets.QPushButton)
     apply_base_stylesheet(mute_button_widget)
 
     lock_button = cmds.button(l='Lock', c=lambda x: keyTools.toggleLock(), h=20, w=40)
-    lock_button_widget = wrapInstance(int(mui.MQtUtil.findControl(lock_button)), QtWidgets.QPushButton)
+    lock_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(lock_button)), QtWidgets.QPushButton)
     apply_base_stylesheet(lock_button_widget)
 
 
     separator = cmds.separator(style='none', width=5)
     filter_button = cmds.button(l='Filter', h=20, w=40, c=lambda x: ui.customGraph_filter_mods())
-    filter_button_widget = wrapInstance(int(mui.MQtUtil.findControl(filter_button)), QtWidgets.QPushButton)
+    filter_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(filter_button)), QtWidgets.QPushButton)
     filter_button_widget.setToolTip(
         "The filter mode is used to filter the selection in the GraphEditor.<br> In this way, only certain animation channels are displayed<br><br>"
         "To use this tool:<br><br> "
@@ -953,7 +934,7 @@ def createCustomGraph():
     #____________________  Resets  _________________________#
     separator = cmds.separator(style='none', width=5)
     resetCurves_button = cmds.button(l='Reset', c=lambda x: keyTools.get_default_value_main(), h=20, w=40)
-    resetCurves_button_widget = wrapInstance(int(mui.MQtUtil.findControl(resetCurves_button)), QtWidgets.QPushButton)
+    resetCurves_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(resetCurves_button)), QtWidgets.QPushButton)
     resetCurves_button_widget.setToolTip(
         "Reset the selected curves to their default values<br>"
     )
@@ -1014,7 +995,7 @@ def createCustomGraph():
     #________________  SelSets Buttons  ____________________#
     separator = cmds.separator(style='none', width=10)
     set01 = cmds.button(l=' 1 ', h=20, w=22, annotation='SelSet 01')
-    set01_button_widget = wrapInstance(int(mui.MQtUtil.findControl(set01)), QtWidgets.QPushButton)
+    set01_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(set01)), QtWidgets.QPushButton)
     if screen_width == 3840:
         set01_button_widget.setStyleSheet('''
             QPushButton {
@@ -1051,7 +1032,7 @@ def createCustomGraph():
 
 
     set02 = cmds.button(l=' 2 ', h=20, w=22, annotation='SelSet 02')
-    set02_button_widget = wrapInstance(int(mui.MQtUtil.findControl(set02)), QtWidgets.QPushButton)
+    set02_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(set02)), QtWidgets.QPushButton)
     if screen_width == 3840: 
         set02_button_widget.setStyleSheet('''
             QPushButton {
@@ -1087,7 +1068,7 @@ def createCustomGraph():
 
 
     set03 = cmds.button(l=' 3 ', h=20, w=22, annotation='SelSet 03')
-    set03_button_widget = wrapInstance(int(mui.MQtUtil.findControl(set03)), QtWidgets.QPushButton)
+    set03_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(set03)), QtWidgets.QPushButton)
     if screen_width == 3840: 
         set03_button_widget.setStyleSheet('''
             QPushButton {
@@ -1122,7 +1103,7 @@ def createCustomGraph():
             ''')
 
     set04 = cmds.button(l=' 4 ', h=20, w=22, annotation='SelSet 04')
-    set04_button_widget = wrapInstance(int(mui.MQtUtil.findControl(set04)), QtWidgets.QPushButton)
+    set04_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(set04)), QtWidgets.QPushButton)
     if screen_width == 3840:
         set04_button_widget.setStyleSheet('''
             QPushButton {
@@ -1158,7 +1139,7 @@ def createCustomGraph():
 
 
     set05 = cmds.button(l=' 5 ', h=20, w=22, annotation='SelSet 05')
-    set05_button_widget = wrapInstance(int(mui.MQtUtil.findControl(set05)), QtWidgets.QPushButton)
+    set05_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(set05)), QtWidgets.QPushButton)
     if screen_width == 3840:
         set05_button_widget.setStyleSheet('''
             QPushButton {
@@ -1200,7 +1181,7 @@ def createCustomGraph():
 
     separator = cmds.separator(style='none', width=10)
     match_curve_cycle_button = cmds.iconTextButton(l="", w=22, h=24, image=media.match_curve_cycle_image, c=keyTools.match_curve_cycle)
-    match_curve_cycle_button_widget = wrapInstance(int(mui.MQtUtil.findControl(match_curve_cycle_button)), QtWidgets.QPushButton)
+    match_curve_cycle_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(match_curve_cycle_button)), QtWidgets.QPushButton)
     match_curve_cycle_button_widget.setToolTip(
         "Curve cycle matcher."
     )
@@ -1225,7 +1206,7 @@ def createCustomGraph():
 
 
     bouncy_curve_button = cmds.iconTextButton(l="", w=22, h=24, image=media.bouncy_curve_image, c=keyTools.bouncy_tangets)
-    bouncy_curve_button_widget = wrapInstance(int(mui.MQtUtil.findControl(bouncy_curve_button)), QtWidgets.QPushButton)
+    bouncy_curve_button_widget = QtCompat.wrapInstance(int(mui.MQtUtil.findControl(bouncy_curve_button)), QtWidgets.QPushButton)
     bouncy_curve_button_widget.setToolTip(
         "Set bouncy tangents."
     )
@@ -1268,10 +1249,7 @@ def createCustomGraph():
             cmds.GraphEditor()
         ptr = mui.MQtUtil.findWindow('graphEditor1Window')
         if ptr is not None:
-            try:
-                return shiboken2.wrapInstance(int(ptr), QtWidgets.QWidget)
-            except:
-                return shiboken6.wrapInstance(int(ptr), QtWidgets.QWidget)
+            return QtCompat.wrapInstance(int(ptr), QtWidgets.QWidget)
         else:
             return None
 

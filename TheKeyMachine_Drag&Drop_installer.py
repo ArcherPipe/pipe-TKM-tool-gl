@@ -30,22 +30,7 @@ import maya.mel as mel
 import maya.utils as utils
 import maya.OpenMayaUI as omui
 
-try:
-    from shiboken2 import wrapInstance
-    from PySide2 import QtWidgets
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    from PySide2.QtCore import *
-    from PySide2.QtGui import *
-    from PySide2.QtWidgets import *
-    from PySide2.QtCore import QTimer
-except ImportError:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtCore import QTimer
-    from PySide6.QtCore import *
-    from PySide6.QtGui import *
-    from PySide6.QtWidgets import *
+from Qt import QtCompat, QtCore, QtGui, QtWidgets
 
 
 
@@ -54,19 +39,12 @@ TKM_VERSION = "Beta 0.1.4 / Build 306"
 
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.screenGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.geometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.geometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()
@@ -100,7 +78,7 @@ def update_maya_env():
 
 
 def onMayaDroppedPythonFile(*args):
-    QApplication.processEvents()
+    QtWidgets.QApplication.processEvents()
     utils.executeDeferred(TheKeyMachine_installer)
 
 def install(button, checkbox, tkm_version, window):
@@ -158,8 +136,8 @@ def install(button, checkbox, tkm_version, window):
     if screen_width == 3840:
         tkm_version.setGeometry(320, 190, 250, 20) 
 
-    QTimer.singleShot(1600, window.close)
-    QTimer.singleShot(1700, load_ui)
+    QtCore.QTimer.singleShot(1600, window.close)
+    QtCore.QTimer.singleShot(1700, load_ui)
 
 
 def load_ui():
@@ -172,7 +150,7 @@ def load_ui():
 
 def maya_main_window():
     main_window_ptr = omui.MQtUtil.mainWindow()
-    return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
+    return QtCompat.wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
 
 def TheKeyMachine_installer():
     screen_width, screen_height = get_screen_resolution()
@@ -210,18 +188,18 @@ def TheKeyMachine_installer():
         window.move(center_x, center_y)
 
         image_path = os.path.join(os.path.dirname(__file__), 'TheKeyMachine', 'data', 'img', 'TheKeyMachine_logo_250.png')
-        image_label = QLabel(window)
-        pixmap = QPixmap(image_path)
+        image_label = QtWidgets.QLabel(window)
+        pixmap = QtGui.QPixmap(image_path)
         image_label.setPixmap(pixmap)
         image_label.setGeometry(150, 1, 250, 200)
 
-        label_below_image = QLabel("Animation toolset for Maya Animators", window)
+        label_below_image = QtWidgets.QLabel("Animation toolset for Maya Animators", window)
         label_below_image.setGeometry(175, 152, 250, 20)
 
-        tkm_version = QLabel(TKM_VERSION, window)
+        tkm_version = QtWidgets.QLabel(TKM_VERSION, window)
         tkm_version.setGeometry(220, 190, 250, 20)
 
-        text_label = QLabel(window)
+        text_label = QtWidgets.QLabel(window)
         text_label.setGeometry(40, 230, 480, 100)
         text_label.setText("This script will install TheKeyMachine on your computer. "
                            "Please note that this is a beta version, so there may be errors and even Maya crashes. "
@@ -229,9 +207,9 @@ def TheKeyMachine_installer():
                            "and the Privacy Policy. Please read both agreements carefully before proceeding.")
 
         text_label.setWordWrap(True)
-        text_label.setAlignment(Qt.AlignLeft)
+        text_label.setAlignment(QtCore.Qt.AlignLeft)
 
-        license_text = QTextEdit(window)
+        license_text = QtWidgets.QTextEdit(window)
         license_text.setGeometry(35, 320, 480, 150)
 
         license_text_code = '''
@@ -267,9 +245,9 @@ def TheKeyMachine_installer():
 
         license_text.setHtml(license_text_code)
         license_text.setReadOnly(True)
-        license_text.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
+        license_text.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 
-        license_checkbox = QCheckBox("I accept the terms and conditions of the license agreement and the Privacy Policy", window)
+        license_checkbox = QtWidgets.QCheckBox("I accept the terms and conditions of the license agreement and the Privacy Policy", window)
         license_checkbox.setGeometry(35, 500, 480, 30)
 
         button = QtWidgets.QPushButton("Install TheKeyMachine", window)

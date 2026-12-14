@@ -26,23 +26,7 @@ import maya.mel as mel
 import maya.OpenMaya as om
 import maya.OpenMayaUI as mui
 
-try:
-    from shiboken2 import wrapInstance
-    from PySide2 import QtWidgets, QtGui, QtCore
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    from PySide2 import QtWidgets
-    from PySide2.QtCore import *
-    from PySide2.QtGui import *
-    from PySide2.QtWidgets import *
-    from PySide2.QtCore import QTimer
-    from PySide2.QtWidgets import QAction
-except ImportError:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtGui import QScreen, QPixmap
-    from PySide6.QtCore import QTimer
-    from PySide6.QtGui import QAction
+from Qt import QtCompat, QtCore, QtGui, QtWidgets
 
 
 
@@ -113,19 +97,12 @@ def getUiName():
 
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.screenGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.geometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.geometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()
@@ -291,7 +268,7 @@ def uninstall():
                     
                 cmds.warning('TheKeyMachine has been uninstalled')
 
-            QTimer.singleShot(700, remove_tkm_workspace)
+            QtCore.QTimer.singleShot(700, remove_tkm_workspace)
             
         except Exception as e:
             cmds.error(f'An error occurred during uninstallation: {e}')
@@ -483,25 +460,25 @@ class CustomButton(QtWidgets.QPushButton):
         menu = QtWidgets.QMenu()
 
         # Crear acciones con íconos
-        action1 = QAction(QtGui.QIcon(media.isolate_image), "Isolate", self)
-        action2 = QAction(QtGui.QIcon(media.aling_menu_image), "Align", self)
-        action3 = QAction(QtGui.QIcon(media.tracer_menu_image), "Tracer", self)
-        action4 = QAction(QtGui.QIcon(media.reset_animation_image), "Reset Values", self)
-        action5 = QAction(QtGui.QIcon(media.delete_animation_image), "Delete Animation", self)
-        action6 = QAction(QtGui.QIcon(media.select_opposite_image), "Select Opposite", self)
-        action7 = QAction(QtGui.QIcon(media.copy_opposite_image), "Copy Opposite", self)
-        action8 = QAction(QtGui.QIcon(media.mirror_image), "Mirror", self)
-        action9 = QAction(QtGui.QIcon(media.copy_paste_animation_image), "Copy Animation", self)
-        action10 = QAction(QtGui.QIcon(media.paste_animation_image), "Paste Animation", self)
-        action11 = QAction(QtGui.QIcon(media.paste_insert_animation_image), "Paste Insert Animation", self)
-        action12 = QAction(QtGui.QIcon(media.copy_pose_image), "Copy Pose", self)
-        action13 = QAction(QtGui.QIcon(media.paste_pose_image), "Paste Pose", self)
-        action14 = QAction(QtGui.QIcon(media.select_hierarchy_image), "Select Hierarchy", self)
-        action15 = QAction(QtGui.QIcon(media.link_objects_image), "Copy/Paste Link", self)
-        action16 = QAction(QtGui.QIcon(media.temp_pivot_image), "Temp Pivot", self)
-        action17 = QAction(QtGui.QIcon(media.copy_worldspace_frame_animation_image), "Copy Worldspace Current Frame", self)
-        action18 = QAction(QtGui.QIcon(media.paste_worldspace_frame_animation_image), "Paste Worldspace Current Frame", self)
-        action_opacity = QAction("Toggle Dynamic Opacity", self)
+        action1 = QtGui.QAction(QtGui.QIcon(media.isolate_image), "Isolate", self)
+        action2 = QtGui.QAction(QtGui.QIcon(media.aling_menu_image), "Align", self)
+        action3 = QtGui.QAction(QtGui.QIcon(media.tracer_menu_image), "Tracer", self)
+        action4 = QtGui.QAction(QtGui.QIcon(media.reset_animation_image), "Reset Values", self)
+        action5 = QtGui.QAction(QtGui.QIcon(media.delete_animation_image), "Delete Animation", self)
+        action6 = QtGui.QAction(QtGui.QIcon(media.select_opposite_image), "Select Opposite", self)
+        action7 = QtGui.QAction(QtGui.QIcon(media.copy_opposite_image), "Copy Opposite", self)
+        action8 = QtGui.QAction(QtGui.QIcon(media.mirror_image), "Mirror", self)
+        action9 = QtGui.QAction(QtGui.QIcon(media.copy_paste_animation_image), "Copy Animation", self)
+        action10 = QtGui.QAction(QtGui.QIcon(media.paste_animation_image), "Paste Animation", self)
+        action11 = QtGui.QAction(QtGui.QIcon(media.paste_insert_animation_image), "Paste Insert Animation", self)
+        action12 = QtGui.QAction(QtGui.QIcon(media.copy_pose_image), "Copy Pose", self)
+        action13 = QtGui.QAction(QtGui.QIcon(media.paste_pose_image), "Paste Pose", self)
+        action14 = QtGui.QAction(QtGui.QIcon(media.select_hierarchy_image), "Select Hierarchy", self)
+        action15 = QtGui.QAction(QtGui.QIcon(media.link_objects_image), "Copy/Paste Link", self)
+        action16 = QtGui.QAction(QtGui.QIcon(media.temp_pivot_image), "Temp Pivot", self)
+        action17 = QtGui.QAction(QtGui.QIcon(media.copy_worldspace_frame_animation_image), "Copy Worldspace Current Frame", self)
+        action18 = QtGui.QAction(QtGui.QIcon(media.paste_worldspace_frame_animation_image), "Paste Worldspace Current Frame", self)
+        action_opacity = QtGui.QAction("Toggle Dynamic Opacity", self)
         
         menu.addAction(action1)
         menu.addAction(action2)
@@ -643,7 +620,7 @@ def orbit_window(*args, offset_x=0, offset_y=0):
             timer.stop()  # Detener el timer si el mouse sale antes del retardo
             window.setWindowOpacity(0.60) 
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
 
     if screen_width == 3840:
@@ -782,7 +759,7 @@ def donate_window():
     def mouseReleaseEvent(event):
         drag["active"] = False
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
     window.resize(350, 330)
@@ -845,7 +822,7 @@ def donate_window():
 
         # Cargar la imagen como QPixmap
         about_image = ui.getImage(image="stripe.png")
-        set_about_image = QPixmap(about_image)
+        set_about_image = QtGui.QPixmap(about_image)
         image_label.setPixmap(set_about_image)
         image_label.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
 
@@ -922,7 +899,7 @@ def about_window():
     def mouseReleaseEvent(event):
         drag["active"] = False
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
     window.resize(350, 330)
@@ -986,7 +963,7 @@ def about_window():
 
         # Cargar la imagen como QPixmap
         about_image = ui.getImage(image="TheKeyMachine_logo_250.png")
-        set_about_image = QPixmap(about_image)
+        set_about_image = QtGui.QPixmap(about_image)
         image_label.setPixmap(set_about_image)
         image_label.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
 
@@ -1070,7 +1047,7 @@ def on_send_click(name_input, email_input, explanation_textbox, script_error_tex
         confirmation_label.setText("Report sent successfully. Thanks!<br>")
         send_button.setStyleSheet("background-color: #525252; color: #666; border: none;")  # Ajusta el estilo a tu preferencia
         send_button.setEnabled(False)
-        QTimer.singleShot(3100, window.close)
+        QtCore.QTimer.singleShot(3100, window.close)
     else:
         confirmation_label.setText("Failed to send the report. Try again later.<br>")
 
@@ -1142,7 +1119,7 @@ def bug_report_window(*args):
             textbox.setPlainText(current_text[:max_chars])
             textbox.moveCursor(QtGui.QTextCursor.End)
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
     window.resize(600, 700)

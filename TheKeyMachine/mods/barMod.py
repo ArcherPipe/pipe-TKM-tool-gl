@@ -26,16 +26,7 @@ import maya.api.OpenMaya as om
 import maya.OpenMayaUI as mui
 import maya.mel as mel
 
-try:
-    from PySide2 import QtCore, QtWidgets, QtGui
-    from PySide2.QtWidgets import QApplication, QDesktopWidget
-    from shiboken2 import wrapInstance
-except ImportError:
-    from shiboken6 import wrapInstance
-    from PySide6 import QtWidgets, QtCore, QtGui
-    from PySide6.QtWidgets import *
-    from PySide6.QtGui import *
-    from PySide6.QtCore import *
+from Qt import QtCompat, QtCore, QtWidgets
 
 
 import json
@@ -71,19 +62,12 @@ original_key_color = None
 
 
 def get_screen_resolution():
-    app = QApplication.instance()
+    app = QtWidgets.QApplication.instance()
     if not app:
-        app = QApplication([])
+        app = QtWidgets.QApplication([])
 
-    try:
-        # PySide2
-        from PySide2.QtGui import QDesktopWidget
-        desktop = QDesktopWidget()
-        screen_rect = desktop.screenGeometry()
-    except ImportError:
-        # PySide6
-        screen = app.primaryScreen()
-        screen_rect = screen.geometry()
+    screen = app.primaryScreen()
+    screen_rect = screen.geometry()
 
     screen_width = screen_rect.width()
     screen_height = screen_rect.height()
@@ -1970,7 +1954,7 @@ def gimbal_fixer_build():
     def mouseReleaseEvent(event):
         drag["active"] = False
 
-    parent = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+    parent = QtCompat.wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
     window = QtWidgets.QWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
 
     window.resize(win_h, win_w)
